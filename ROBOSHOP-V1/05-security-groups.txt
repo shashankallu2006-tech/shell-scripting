@@ -1,0 +1,42 @@
+# RoboShop on RHEL 9 ? manual EC2 security group guide
+# Apply these rules to the four instance security groups before running scripts.
+# Use the security-group ID as the source wherever possible; avoid broad CIDRs.
+# SSH should be limited to your own trusted public IP (/32).
+# Do not expose database or message-queue ports to the public internet.
+
+Recommended inbound rules (TCP):
+
+1) roboshop-web security group
+   - 22    from YOUR_TRUSTED_PUBLIC_IP/32       (SSH administration)
+   - 80    from the internet (0.0.0.0/0)        (website; restrict if private)
+   - 443   from the internet only if you configure TLS/HTTPS
+
+2) roboshop-app security group
+   - 22    from YOUR_TRUSTED_PUBLIC_IP/32
+   - 8080  from roboshop-cart and roboshop-web security groups (user service)
+   - 8081  from roboshop-web security group (shipping service)
+
+3) roboshop-cart security group
+   - 22    from YOUR_TRUSTED_PUBLIC_IP/32
+   - 8080  from roboshop-web security group (cart service)
+
+4) roboshop-data security group
+   - 22     from YOUR_TRUSTED_PUBLIC_IP/32
+   - 27017  from roboshop-app and roboshop-web security groups (MongoDB)
+   - 6379   from roboshop-app and roboshop-cart security groups (Redis)
+   - 3306   from roboshop-app security group (MySQL for shipping)
+   - 5672   from roboshop-data security group itself (RabbitMQ clients on this host)
+   - 8080   from roboshop-web security group (payment service health/API)
+
+Notes:
+- The data script also runs payment and dispatch on the data instance as in your original design.
+  Dispatch has no external inbound port in this setup.
+- Add outbound rules only if you have restricted the AWS default allow-all egress rule. The
+  instances need DNS, package repositories, GitHub artifact downloads, and inter-instance traffic.
+- If your app uses public addresses instead of private DNS, restrict sources carefully and verify
+  host firewalls and routing. Security groups are stateful, so response traffic is automatic.
+- Replace YOUR_TRUSTED_PUBLIC_IP/32 and all security-group references with values from your AWS VPC.
+- Change the default application credentials in the scripts before deployment. In particular,
+  set unique strong values for MYSQL_ROOT_PASS and AMQP_PASS and keep them private.
+- The original script sets MongoDB and Redis to listen on all interfaces. The rules above are
+  essential; prefer private subnets and private DNS for these instances.
