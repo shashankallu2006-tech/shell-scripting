@@ -11,10 +11,10 @@ KEY_NAME="linux"
 
 SG_DATA="sg-0ec4472e746fc999d"
 SG_APP="sg-0a93ba2f351b678c7"
-SG_CART="sg-049fe3ea9c49a8697E"
+SG_CART="sg-049fe3ea9c49a8697"
 SG_WEB="sg-0605f005f090e7366"
 
-INSTANCE_PROFILE=""
+INSTANCE_PROFILE="${INSTANCE_PROFILE:-}"   # leave empty if you do not use an IAM instance profile
 
 # ------------------------------ PRE-CHECK ---------------------------------
 command -v aws >/dev/null 2>&1 || { echo "ERROR: Install AWS CLI first." >&2; exit 1; }
@@ -24,6 +24,10 @@ for value in "$AMI_ID" "$SUBNET_ID" "$KEY_NAME" "$SG_DATA" "$SG_APP" "$SG_CART" 
     echo "ERROR: Replace all REPLACE_ME values in the USER SETTINGS section." >&2
     exit 1
   fi
+done
+
+for f in 01-data-server.sh 02-app-server.sh 03-cart-server.sh 04-web-server.sh; do
+  [[ -f "$f" ]] || { echo "ERROR: $f not found in $(pwd) - run this from the folder that has the four server scripts." >&2; exit 1; }
 done
 
 AWS_DEFAULT_REGION="$AWS_REGION" aws sts get-caller-identity >/dev/null
@@ -45,7 +49,7 @@ launch_instance() {
     --output text
   )
   if [[ -n "${INSTANCE_PROFILE:-}" ]]; then
-    args+=(--iam-instance-profile "Name=$INSTANCE_PROFILE")
+    args+=(--iam-instance-profile "Name=${INSTANCE_PROFILE}")
   fi
   AWS_DEFAULT_REGION="$AWS_REGION" aws "${args[@]}"
 }
@@ -63,3 +67,4 @@ Launch requests submitted:
   app:  $APP_ID
   cart: $CART_ID
   web:  $WEB_ID
+SUMMARY
