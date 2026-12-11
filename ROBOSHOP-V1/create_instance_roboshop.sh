@@ -15,7 +15,7 @@ set -Eeuo pipefail
 
 # ------------------------------ USER SETTINGS ------------------------------
 AWS_REGION="us-east-1"                 # Change to your AWS region
-AMI_ID="ami-0220d79f3f480ecf5"    # RHEL 9 AMI in us-east-1
+AMI_ID="ami-0055977a6e828a4f4"    # RHEL 9 AMI in us-east-1
 SUBNET_ID="subnet-03a850902864af5f3"          # Shared subnet for all four instances
 INSTANCE_TYPE="t3.micro"              # Instance size
 KEY_NAME="linux"   # Existing EC2 key pair name
