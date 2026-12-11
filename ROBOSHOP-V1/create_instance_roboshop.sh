@@ -44,7 +44,7 @@ launch_instance() {
     --query 'Instances[0].InstanceId'
     --output text
   )
-  if [[ -n "$INSTANCE_PROFILE" ]]; then
+  if [[ -n "${INSTANCE_PROFILE:-}" ]]; then
     args+=(--iam-instance-profile "Name=$INSTANCE_PROFILE")
   fi
   AWS_DEFAULT_REGION="$AWS_REGION" aws "${args[@]}"
