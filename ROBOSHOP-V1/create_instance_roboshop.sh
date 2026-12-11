@@ -14,7 +14,7 @@ SG_APP="sg-0a93ba2f351b678c7"
 SG_CART="sg-049fe3ea9c49a8697E"
 SG_WEB="sg-0605f005f090e7366"
 
-INSTANCE_PROFILE="roboshop-user"
+INSTANCE_PROFILE=""
 
 # ------------------------------ PRE-CHECK ---------------------------------
 command -v aws >/dev/null 2>&1 || { echo "ERROR: Install AWS CLI first." >&2; exit 1; }
