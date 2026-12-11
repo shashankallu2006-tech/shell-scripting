@@ -40,9 +40,12 @@ for value in "$AMI_ID" "$SUBNET_ID" "$KEY_NAME" "$SG_DATA" "$SG_APP" "$SG_CART" 
   fi
 done
 
-AWS_DEFAULT_REGION="$AWS_REGION" aws sts get-caller-identity >/dev/null
-echo "AWS account and credentials verified."
-echo "Launching four instances in $AWS_REGION..."
+AWS_REGION="${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region 2>/dev/null || true)}}"
+
+if [[ -z "$AWS_REGION" ]]; then
+  echo "ERROR: Set AWS_REGION or configure a default AWS CLI region." >&2
+  exit 1
+fi
 
 launch_instance() {
   local name="$1" security_group="$2" user_data_file="$3"
