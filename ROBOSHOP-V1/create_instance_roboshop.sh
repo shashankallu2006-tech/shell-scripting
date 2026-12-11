@@ -14,6 +14,7 @@ SG_APP="sg-0a93ba2f351b678c7"
 SG_CART="sg-049fe3ea9c49a8697"
 SG_WEB="sg-0605f005f090e7366"
 
+INSTANCE_PROFILE="${INSTANCE_PROFILE:-}"   # leave empty if you do not use an IAM instance profile
 
 # ------------------------------ PRE-CHECK ---------------------------------
 command -v aws >/dev/null 2>&1 || { echo "ERROR: Install AWS CLI first." >&2; exit 1; }
@@ -47,7 +48,10 @@ launch_instance() {
     --query 'Instances[0].InstanceId'
     --output text
   )
-  
+  if [[ -n "${INSTANCE_PROFILE:-}" ]]; then
+    args+=(--iam-instance-profile "Name=${INSTANCE_PROFILE}")
+  fi
+  AWS_DEFAULT_REGION="$AWS_REGION" aws "${args[@]}"
 }
 
 # These scripts need to be in the current directory when you run this file.
