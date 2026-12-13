@@ -13,14 +13,14 @@ do
             --image-id $ami_id \
             --instance-type $instance_type \
             --security-groups "roboshop data" \
-            --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=roboshop-$instance}]" \
+            --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=roboshop.$instance}]" \
             --query 'Instances[0].InstanceId' \
             --output text
     )
 
     echo "$instance instance ID: $instance_id"
 
-    if [ $instance != "frontend" ]; then
+    if [ $instance != "roboshop.web" ]; then
         IP=$( aws ec2 describe-instances --instance-ids $instance_id \
              --query 'Reservations[].Instances[].PrivateIpAddress' --output text
         )
