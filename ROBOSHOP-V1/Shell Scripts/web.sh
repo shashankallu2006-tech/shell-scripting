@@ -87,7 +87,12 @@ else
     echo -e "$(timestamp) [INFO] System user roboshop already exist...${Y}SKIPPING${N}"
 fi
 
+mkdir -p /app
+validate $? "Creating app directory"
+
 cd /app
+validate $? "Changing to app directory"
+
 curl -L -o /tmp/catalogue.zip https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/catalogue-v4.zip &>> $logs_file
 validate $? "Downloading catalogue"
 unzip /tmp/catalogue.zip &>> $logs_file
