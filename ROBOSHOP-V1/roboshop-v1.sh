@@ -8,7 +8,6 @@ public_hosted_zone_id="Z036590722IMMAFGRP5P5"
 vpc_id="vpc-0310a90e823f82d27"
 subnet_id="subnet-0d7406cce8da7bfb4"
 key_name="linux"
-sg_name="roboshop_data"
 
 if [ "$#" -eq 0 ]; then
   echo "Usage: $0 web app cart data" >&2
@@ -22,16 +21,23 @@ for instance in "$@"; do
   esac
 done
 
-sg_id=$(aws ec2 describe-security-groups \
-  --filters "Name=group-name,Values=$sg_name" "Name=vpc-id,Values=$vpc_id" \
-  --query 'SecurityGroups[0].GroupId' --output text)
-
-if [ -z "$sg_id" ] || [ "$sg_id" = "None" ]; then
-  echo "Security group '$sg_name' not found in $vpc_id" >&2
-  exit 1
-fi
-
 for instance in "$@"; do
+  case "$instance" in
+    web)  sg_name="roboshop_web" ;;
+    app)  sg_name="roboshop_app" ;;
+    cart) sg_name="roboshop_cart" ;;
+    data) sg_name="roboshop_data" ;;
+  esac
+
+  sg_id=$(aws ec2 describe-security-groups \
+    --filters "Name=group-name,Values=$sg_name" "Name=vpc-id,Values=$vpc_id" \
+    --query 'SecurityGroups[0].GroupId' --output text)
+
+  if [ -z "$sg_id" ] || [ "$sg_id" = "None" ]; then
+    echo "Security group '$sg_name' not found in $vpc_id; skipping launch." >&2
+    exit 1
+  fi
+
   echo "Creating instance: roboshop-$instance"
 
   instance_id=$(aws ec2 run-instances \
