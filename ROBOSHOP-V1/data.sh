@@ -34,14 +34,7 @@ validate(){
   fi
 }
 
-timestamp(){
-    date "+%F %T" 
-}
-
-
 ################################### MongoDB Setup ########################################
-
-echo "$(timestamp) [INFO] ==== Script started Execution =====" | tee -a $logs_file
 
 cp "$script_dir/mongo.repo" /etc/yum.repos.d/mongo.repo
 validate $? "Adding MongoDB repo"
@@ -59,12 +52,7 @@ validate $? "Allowing remote MongoDB connections"
 systemctl restart mongod &>> "$logs_file"
 validate $? "Restarting MongoDB"
 
-echo "$(timestamp) [INFO] Script completed in $SECONDS seconds"
-echo "$(timestamp) [INFO] ==== Script completed Execution =====" | tee -a $logs_file
-
 ######################################## Redis ###########################################
-
-echo "$(timestamp) [INFO] ==== Script started Execution =====" | tee -a $logs_file
 
 dnf module disable redis -y &>> "$logs_file"
 dnf module enable redis:7 -y &>> "$logs_file"
@@ -79,12 +67,7 @@ systemctl enable redis &>> "$logs_file"
 systemctl start redis &>> "$logs_file"
 validate $? "Enabling and starting Redis"
 
-echo "$(timestamp) [INFO] Script completed in $SECONDS seconds"
-echo "$(timestamp) [INFO] ==== Script completed Execution =====" | tee -a $logs_file
-
 ######################################### MySQL ##########################################
-
-echo "$(timestamp) [INFO] ==== Script started Execution =====" | tee -a $logs_file
 
 dnf module enable mysql:8.4 -y &>> "$logs_file"
 validate $? "Enabling MySQL module"
@@ -99,12 +82,7 @@ validate $? "Enabling and starting MySQL"
 mysql_secure_installation --set-root-pass 'RoboShop@1' &>> "$logs_file"
 validate $? "Setting the MySQL root password"
 
-echo "$(timestamp) [INFO] Script completed in $SECONDS seconds"
-echo "$(timestamp) [INFO] ==== Script completed Execution =====" | tee -a $logs_file
-
 ######################################## RabbitMQ ########################################
-
-echo "$(timestamp) [INFO] ==== Script started Execution =====" | tee -a $logs_file
 
 cp "$script_dir/rabbitmq.repo" /etc/yum.repos.d/rabbitmq.repo
 validate $? "Adding RabbitMQ repo"
@@ -127,12 +105,11 @@ fi
 rabbitmqctl set_permissions -p / roboshop ".*" ".*" ".*" &>> "$logs_file"
 validate $? "Setting RabbitMQ permissions"
 
-echo "$(timestamp) [INFO] Script completed in $SECONDS seconds"
-echo "$(timestamp) [INFO] ==== Script completed Execution =====" | tee -a $logs_file
-
 ###################################### Route 53 records ##################################
 
-echo "$(timestamp) [INFO] ==== Script started Execution =====" | tee -a $logs_file
+# Install AWS CLI because this script uses it to update Route 53.
+dnf install awscli-2 -y &>> "$logs_file"
+validate $? "Installing AWS CLI"
 
 # Read this EC2 instance's private IP using IMDSv2.
 metadata_token=$(curl -fsS -X PUT \
@@ -175,12 +152,7 @@ for service in data mongodb redis mysql rabbitmq; do
   update_r53_record "$service"
 done
 
-echo "$(timestamp) [INFO] Script completed in $SECONDS seconds"
-echo "$(timestamp) [INFO] ==== Script completed Execution =====" | tee -a $logs_file
-
 ######################################### PAYMENT ########################################
-
-echo "$(timestamp) [INFO] ==== Script started Execution =====" | tee -a $logs_file
 
 dnf install python3.14 python3.14-pip -y &>> "$logs_file"
 validate $? "Installing Python and pip"
@@ -222,5 +194,4 @@ systemctl enable payment &>> "$logs_file"
 systemctl restart payment &>> "$logs_file"
 validate $? "Enabling and starting payment"
 
-echo "$(timestamp) [INFO] Script completed in $SECONDS seconds"
-echo "$(timestamp) [INFO] ==== Script completed Execution =====" | tee -a $logs_file
+echo "Script completed at $(date '+%F %T')" | tee -a "$logs_file"
