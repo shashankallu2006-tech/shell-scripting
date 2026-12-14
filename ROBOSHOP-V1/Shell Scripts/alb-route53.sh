@@ -1,9 +1,9 @@
 #!/bin/bash
 set -euo pipefail
 
-# Public Route 53 zone and apex domain.
+# Public Route 53 zone and website hostname (an alias A record to the ALB).
 public_hosted_zone_id="Z036590722IMMAFGRP5P5"
-domain_name="devaiops.store"
+domain_name="roboshop.devaiops.store"
 
 alb_name="ROBOSHOP"
 

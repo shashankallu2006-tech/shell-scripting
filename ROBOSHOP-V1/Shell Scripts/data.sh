@@ -3,6 +3,7 @@
 user_id=$(id -u)
 
 logs_folder="/var/log/roboshop"
+script_name="$(basename "$0")"
 logs_file="${logs_folder}/${script_name}.log"
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -10,7 +11,6 @@ PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 REPO_DIR="$PROJECT_DIR/Repositories"
 CONFIG_DIR="$PROJECT_DIR/Configurations"
 SERVICE_DIR="$PROJECT_DIR/Service Files"
-script_name="$(basename "$0")"
 
 domain_name="devaiops.store"
 
@@ -50,6 +50,9 @@ timestamp(){
 ################################### MongoDB Setup ########################################
 
 echo "$(timestamp) [INFO] ==== Script started MongoDB Setup =====" | tee -a $logs_file
+dnf install unzip -y &>> "$logs_file"
+validate $? "Installing unzip"
+
 
 cp "$REPO_DIR/mongo.repo" /etc/yum.repos.d/mongo.repo
 validate $? "Adding MongoDB repo"

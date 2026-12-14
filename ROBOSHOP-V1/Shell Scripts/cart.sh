@@ -3,7 +3,8 @@
 user_id=$(id -u)
 
 logs_folder="/var/log/roboshop"
-logs_file="${logs_folder}/${0}.log"
+script_name="$(basename "$0")"
+logs_file="${logs_folder}/${script_name}.log"
 
 domain_name="devaiops.store"
 
@@ -39,6 +40,9 @@ validate(){
 }
 
 echo "$(timestamp) [INFO] ==== Script started Execution =====" | tee -a $logs_file
+dnf install unzip -y &>> "$logs_file"
+validate $? "Installing unzip"
+
 
 dnf module disable nodejs -y &>> $logs_file
 dnf module enable nodejs:24 -y &>> $logs_file
@@ -59,7 +63,7 @@ validate $? "Removing old code"
 mkdir -p /app
 validate $? "Creating app directory"
 
-curl -L -o /tmp/cart.zip https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/cart-v4.zip &>> $logs_file
+curl -fL -o /tmp/cart.zip https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/cart-v4.zip &>> $logs_file
 validate $? "Downloading cart"
 
 cd /app
@@ -69,9 +73,7 @@ validate $? "Unzipping cart"
 npm install &>> $logs_file
 validate $? "Installing dependencies"
 
-sed -i "s/DOMAIN_NAME/$domain_name/g" "$SERVICE_DIR/cart.service"
-cp "$SERVICE_DIR/cart.service" /etc/systemd/system/cart.service
-
+sed "s/DOMAIN_NAME/$domain_name/g" "$SERVICE_DIR/cart.service" > "/etc/systemd/system/cart.service"
 systemctl daemon-reload &>> $logs_file
 systemctl enable cart &>> $logs_file
 systemctl start cart &>> $logs_file

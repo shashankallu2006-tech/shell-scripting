@@ -5,6 +5,7 @@ After=network-online.target
 [Service]
 User=roboshop
 Environment=CART_ENDPOINT=cart.DOMAIN_NAME:8080
+Environment=SERVER_PORT=8081
 Environment=DB_HOST=mysql.DOMAIN_NAME
 Environment=DB_USER=shipping
 Environment=DB_PASSWORD=RoboShop@1

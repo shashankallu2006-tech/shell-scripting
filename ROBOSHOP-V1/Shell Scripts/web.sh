@@ -3,15 +3,17 @@
 user_id=$(id -u)
 
 logs_folder="/var/log/roboshop"
-logs_file="${logs_folder}/${0}.log"
 
 domain_name="devaiops.store"
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+script_name="$(basename "$0")"
+logs_file="${logs_folder}/${script_name}.log"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 REPO_DIR="$PROJECT_DIR/Repositories"
 CONFIG_DIR="$PROJECT_DIR/Configurations"
 SERVICE_DIR="$PROJECT_DIR/Service Files"
+
 
 R="\e[31m"
 G="\e[32m"
@@ -39,6 +41,9 @@ validate(){
 }
 
 echo "$(timestamp) [INFO] ==== Script started Frontend Execution =====" | tee -a $logs_file
+dnf install unzip -y &>> "$logs_file"
+validate $? "Installing unzip"
+
  
 dnf module disable nginx -y &>>$logs_file
 dnf module enable nginx:1.26 -y &>>$logs_file
@@ -52,13 +57,12 @@ validate $? "Enable and start nginx"
 rm -rf /usr/share/nginx/html/* &>>$logs_file
 validate $? "Removing default nginx content"
 
-curl -L -o /tmp/frontend.zip https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/frontend-v4.zip &>>$logs_file
+curl -fL -o /tmp/frontend.zip https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/frontend-v4.zip &>>$logs_file
 cd /usr/share/nginx/html &>> $logs_file
 unzip /tmp/frontend.zip &>> $logs_file
 validate $? "Downloading and unzipping frontend code"
 
-sed -i "s/DOMAIN_NAME/$domain_name/g" "$CONFIG_DIR/roboshop.conf"
-cp "$CONFIG_DIR/roboshop.conf" /etc/nginx/default.d/roboshop.conf
+sed "s/DOMAIN_NAME/$domain_name/g" "$CONFIG_DIR/roboshop.conf" > /etc/nginx/default.d/roboshop.conf
 validate $? "Copied roboshop config"
 
 nginx -t &>> $logs_file
@@ -93,7 +97,7 @@ validate $? "Creating app directory"
 cd /app
 validate $? "Changing to app directory"
 
-curl -L -o /tmp/catalogue.zip https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/catalogue-v4.zip &>> $logs_file
+curl -fL -o /tmp/catalogue.zip https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/catalogue-v4.zip &>> $logs_file
 validate $? "Downloading catalogue"
 unzip /tmp/catalogue.zip &>> $logs_file
 validate $? "Unzipping catalogue"
@@ -101,9 +105,7 @@ validate $? "Unzipping catalogue"
 npm install &>> $logs_file
 validate $? "Installing dependencies"
 
-sed -i "s/DOMAIN_NAME/$domain_name/g" "$SERVICE_DIR/catalogue.service"
-cp "$SERVICE_DIR/catalogue.service" /etc/systemd/system/catalogue.service
-
+sed "s/DOMAIN_NAME/$domain_name/g" "$SERVICE_DIR/catalogue.service" > "/etc/systemd/system/catalogue.service"
 systemctl daemon-reload &>> $logs_file
 systemctl enable catalogue &>> $logs_file
 systemctl start catalogue &>> $logs_file

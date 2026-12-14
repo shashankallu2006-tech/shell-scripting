@@ -3,7 +3,8 @@
 user_id=$(id -u)
 
 logs_folder="/var/log/roboshop"
-logs_file="${logs_folder}/${0}.log"
+script_name="$(basename "$0")"
+logs_file="${logs_folder}/${script_name}.log"
 
 domain_name="devaiops.store"
 
@@ -39,6 +40,9 @@ validate(){
 }
 
 echo "$(timestamp) [INFO] ==== Script started User Setup =====" | tee -a $logs_file
+dnf install unzip -y &>> "$logs_file"
+validate $? "Installing unzip"
+
 
 dnf module disable nodejs -y &>> $logs_file
 dnf module enable nodejs:24 -y &>> $logs_file
@@ -59,7 +63,7 @@ validate $? "Removing old code"
 mkdir -p /app
 validate $? "Creating app directory"
 
-curl -L -o /tmp/user.zip https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/user-v4.zip &>> $logs_file
+curl -fL -o /tmp/user.zip https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/user-v4.zip &>> $logs_file
 validate $? "Downloading user"
 
 cd /app
@@ -69,9 +73,7 @@ validate $? "Unzipping user"
 npm install &>> $logs_file
 validate $? "Installing dependencies"
 
-sed -i "s/DOMAIN_NAME/$domain_name/g" "$SERVICE_DIR/user.service"
-cp "$SERVICE_DIR/user.service" /etc/systemd/system/user.service
-
+sed "s/DOMAIN_NAME/$domain_name/g" "$SERVICE_DIR/user.service" > "/etc/systemd/system/user.service"
 systemctl daemon-reload &>> $logs_file
 systemctl enable user &>> $logs_file
 systemctl start user &>> $logs_file
@@ -109,7 +111,7 @@ else
 fi
 
 cd /app
-curl -L -o /tmp/shipping.zip https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/shipping-v4.zip &>> $logs_file
+curl -fL -o /tmp/shipping.zip https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/shipping-v4.zip &>> $logs_file
 unzip /tmp/shipping.zip &>> $logs_file
 validate $? "Unzipping shipping"
 
@@ -119,9 +121,7 @@ validate $? "Installing dependencies"
 mv target/shipping.jar shipping.jar
 validate $? "Moving shipping.jar file"
 
-sed -i "s/DOMAIN_NAME/$domain_name/g" "$SERVICE_DIR/shipping.service"
-cp "$SERVICE_DIR/shipping.service" /etc/systemd/system/shipping.service
-
+sed "s/DOMAIN_NAME/$domain_name/g" "$SERVICE_DIR/shipping.service" > "/etc/systemd/system/shipping.service"
 dnf install mysql -y &>> $logs_file
 validate $? "Installing MySQL client"
 
