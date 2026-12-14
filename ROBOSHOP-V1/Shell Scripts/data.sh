@@ -1,12 +1,21 @@
 #!/bin/bash
 
 user_id=$(id -u)
+
 logs_folder="/var/log/roboshop"
-script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-script_name="$(basename "$0")"
 logs_file="${logs_folder}/${script_name}.log"
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
+REPO_DIR="$PROJECT_DIR/Repositories"
+CONFIG_DIR="$PROJECT_DIR/Configurations"
+SERVICE_DIR="$PROJECT_DIR/Service Files"
+script_name="$(basename "$0")"
+
 domain_name="devaiops.store"
+
 private_hosted_zone_id="Z0038571BE1NX9UF3LJ9"
+
 R="\e[31m"
 G="\e[32m"
 Y="\e[33m"
@@ -42,7 +51,7 @@ timestamp(){
 
 echo "$(timestamp) [INFO] ==== Script started MongoDB Setup =====" | tee -a $logs_file
 
-cp "$script_dir/mongo.repo" /etc/yum.repos.d/mongo.repo
+cp "$REPO_DIR/mongo.repo" /etc/yum.repos.d/mongo.repo
 validate $? "Adding MongoDB repo"
 
 dnf install mongodb-org -y &>> "$logs_file"
@@ -102,7 +111,7 @@ echo "$(timestamp) [INFO] ==== Script completed RabbitMQ Setup =====" | tee -a $
 
 echo "$(timestamp) [INFO] ==== Script started RabbitMQ Setup =====" | tee -a $logs_file
 
-cp "$script_dir/rabbitmq.repo" /etc/yum.repos.d/rabbitmq.repo
+cp "$REPO_DIR/rabbitmq.repo" /etc/yum.repos.d/rabbitmq.repo
 validate $? "Adding RabbitMQ repo"
 
 dnf install erlang rabbitmq-server -y &>> "$logs_file"
@@ -213,7 +222,7 @@ validate $? "Creating virtual environment"
 /app/.venv/bin/pip install -r /app/requirements.txt &>> "$logs_file"
 validate $? "Installing payment dependencies"
 
-cp "$script_dir/payment.service" /etc/systemd/system/payment.service
+cp "$SERVICE_DIR/payment.service" /etc/systemd/system/payment.service
 validate $? "Installing payment.service from script directory"
 
 systemctl daemon-reload &>> "$logs_file"

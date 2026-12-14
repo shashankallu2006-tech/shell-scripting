@@ -4,8 +4,8 @@ After=network-online.target
 
 [Service]
 User=roboshop
-Environment=REDIS_HOST=redis.devaiops.store
-Environment=CATALOGUE_HOST=catalogue.devaiops.store
+Environment=REDIS_HOST=redis.DOMAIN_NAME
+Environment=CATALOGUE_HOST=catalogue.DOMAIN_NAME
 Environment=CATALOGUE_PORT=8080
 ExecStart=/bin/node /app/server.js
 SyslogIdentifier=cart

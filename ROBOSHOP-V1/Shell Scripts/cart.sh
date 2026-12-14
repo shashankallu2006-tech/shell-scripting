@@ -1,10 +1,18 @@
 #!/bin/bash
 
 user_id=$(id -u)
+
 logs_folder="/var/log/roboshop"
 logs_file="${logs_folder}/${0}.log"
+
 domain_name="devaiops.store"
-scripts_dir=$(dirname "$(realpath "$0")")
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
+REPO_DIR="$PROJECT_DIR/Repositories"
+CONFIG_DIR="$PROJECT_DIR/Configurations"
+SERVICE_DIR="$PROJECT_DIR/Service Files"
+
 R="\e[31m"
 G="\e[32m"
 Y="\e[33m"
@@ -61,8 +69,8 @@ validate $? "Unzipping cart"
 npm install &>> $logs_file
 validate $? "Installing dependencies"
 
-sed -i "s/DOMAIN_NAME/$domain_name/g" "$scripts_dir/cart.service"
-cp "$scripts_dir/cart.service" /etc/systemd/system/cart.service
+sed -i "s/DOMAIN_NAME/$domain_name/g" "$SERVICE_DIR/cart.service"
+cp "$SERVICE_DIR/cart.service" /etc/systemd/system/cart.service
 
 systemctl daemon-reload &>> $logs_file
 systemctl enable cart &>> $logs_file

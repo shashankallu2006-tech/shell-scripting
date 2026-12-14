@@ -1,10 +1,18 @@
 #!/bin/bash
 
 user_id=$(id -u)
+
 logs_folder="/var/log/roboshop"
 logs_file="${logs_folder}/${0}.log"
+
 domain_name="devaiops.store"
-scripts_dir=$(dirname "$(realpath "$0")")
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
+REPO_DIR="$PROJECT_DIR/Repositories"
+CONFIG_DIR="$PROJECT_DIR/Configurations"
+SERVICE_DIR="$PROJECT_DIR/Service Files"
+
 R="\e[31m"
 G="\e[32m"
 Y="\e[33m"
@@ -61,8 +69,8 @@ validate $? "Unzipping user"
 npm install &>> $logs_file
 validate $? "Installing dependencies"
 
-sed -i "s/DOMAIN_NAME/$domain_name/g" "$scripts_dir/user.service"
-cp "$scripts_dir/user.service" /etc/systemd/system/user.service
+sed -i "s/DOMAIN_NAME/$domain_name/g" "$SERVICE_DIR/user.service"
+cp "$SERVICE_DIR/user.service" /etc/systemd/system/user.service
 
 systemctl daemon-reload &>> $logs_file
 systemctl enable user &>> $logs_file
@@ -111,8 +119,8 @@ validate $? "Installing dependencies"
 mv target/shipping.jar shipping.jar
 validate $? "Moving shipping.jar file"
 
-sed -i "s/DOMAIN_NAME/$domain_name/g" "$scripts_dir/shipping.service"
-cp "$scripts_dir/shipping.service" /etc/systemd/system/shipping.service
+sed -i "s/DOMAIN_NAME/$domain_name/g" "$SERVICE_DIR/shipping.service"
+cp "$SERVICE_DIR/shipping.service" /etc/systemd/system/shipping.service
 
 dnf install mysql -y &>> $logs_file
 validate $? "Installing MySQL client"
