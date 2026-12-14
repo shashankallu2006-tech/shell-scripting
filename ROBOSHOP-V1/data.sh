@@ -17,7 +17,7 @@ if [ "$user_id" -ne 0 ]; then
   exit 1
 fi
 
-if [ "$private_hosted_zone_id" = "Z0038571BE1NX9UF3LJ9" ]; then
+if [ "$private_hosted_zone_id" = "REPLACE_WITH_PRIVATE_HOSTED_ZONE_ID" ]; then
   echo "Set private_hosted_zone_id to your private Route 53 hosted zone ID first." >&2
   exit 1
 fi
