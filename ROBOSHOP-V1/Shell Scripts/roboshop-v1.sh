@@ -2,9 +2,7 @@
 set -euo pipefail
 
 ami_id="ami-0055977a6e828a4f4"
-instance_type="t3.small"
-domain_name="devaiops.store"
-public_hosted_zone_id="Z036590722IMMAFGRP5P5"
+instance_type="t3.micro"
 vpc_id="vpc-0310a90e823f82d27"
 subnet_id="subnet-0d7406cce8da7bfb4"
 key_name="linux"
@@ -63,45 +61,4 @@ for instance in "$@"; do
     --query 'Reservations[0].Instances[0].{Name:Tags[?Key==`Name`]|[0].Value,PrivateIP:PrivateIpAddress,PublicIP:PublicIpAddress,State:State.Name}' \
     --output table
 
-  if [ "$instance" = "web" ]; then
-    web_public_ip=$(aws ec2 describe-instances --instance-ids "$instance_id" \
-      --query 'Reservations[0].Instances[0].PublicIpAddress' \
-      --output text)
-
-    if [ -z "$web_public_ip" ] || [ "$web_public_ip" = "None" ]; then
-      echo "The web instance has no public IP; skipping Route 53 update." >&2
-      exit 1
-    fi
-
-    zone_is_private=$(aws route53 get-hosted-zone \
-      --id "$public_hosted_zone_id" \
-      --query 'HostedZone.Config.PrivateZone' \
-      --output text)
-
-    if [ "$zone_is_private" != "False" ]; then
-      echo "Hosted zone $public_hosted_zone_id is not a public hosted zone." >&2
-      exit 1
-    fi
-
-    change_batch=$(cat <<EOF
-{
-  "Changes": [{
-    "Action": "UPSERT",
-    "ResourceRecordSet": {
-      "Name": "$domain_name",
-      "Type": "A",
-      "TTL": 60,
-      "ResourceRecords": [{"Value": "$web_public_ip"}]
-    }
-  }]
-}
-EOF
-)
-
-    aws route53 change-resource-record-sets \
-      --hosted-zone-id "$public_hosted_zone_id" \
-      --change-batch "$change_batch"
-
-    echo "Updated public DNS: $domain_name -> $web_public_ip"
-  fi
 done
