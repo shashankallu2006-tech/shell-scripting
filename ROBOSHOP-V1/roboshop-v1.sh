@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ami_id="ami-0055977a6e828a4f4"
-instance_type="t3.micro"
+instance_type="t3.small"
 domain_name="devaiops.store"
 public_hosted_zone_id="Z036590722IMMAFGRP5P5"
 vpc_id="vpc-0310a90e823f82d27"
